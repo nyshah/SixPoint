@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SixPoint Analytics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="SixPoint Analytics helps hospitals explore what-if crisis scenarios before a disruption happens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+<style>
+/* Layout: sticky top nav; one routed page at a time; content in a 1180px column with full-width tinted bands. */
+:root {
+  --bg: #f3f6f9;
+  --surface: #ffffff;
+  --surface-2: #e9eff5;
+  --band: #0f1d2e;
+  --band-fg: #e6edf5;
+  --band-muted: #9fb0c3;
+  --line: #d4dde7;
+  --fg: #0e1a29;
+  --muted: #526377;
+  --accent: #0b8a80;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(11,138,128,.1);
+  --accent-2: #2a66c2;
+  --ok: #1b8551;
+  --warn: #a96300;
+  --crit: #c03d2b;
+  --ok-soft: rgba(27,133,81,.1);
+  --warn-soft: rgba(169,99,0,.1);
+  --crit-soft: rgba(192,61,43,.1);
+  --shadow: 0 1px 2px rgba(14,26,41,.06), 0 8px 24px rgba(14,26,41,.06);
+  --font-display: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0c1520; --surface: #13202f; --surface-2: #1a2b3f; --band: #081019; --band-fg: #e6edf5; --band-muted: #93a4b8;
+    --line: #253951; --fg: #e5ecf4; --muted: #95a6ba; --accent: #34bcb0; --accent-ink: #052421; --accent-soft: rgba(52,188,176,.14); --accent-2: #619cee;
+    --ok: #4cc38a; --warn: #f0a83f; --crit: #f0705e; --ok-soft: rgba(76,195,138,.14); --warn-soft: rgba(240,168,63,.14); --crit-soft: rgba(240,112,94,.15);
+    --shadow: 0 8px 24px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0c1520; --surface: #13202f; --surface-2: #1a2b3f; --band: #081019; --band-fg: #e6edf5; --band-muted: #93a4b8;
+  --line: #253951; --fg: #e5ecf4; --muted: #95a6ba; --accent: #34bcb0; --accent-ink: #052421; --accent-soft: rgba(52,188,176,.14); --accent-2: #619cee;
+  --ok: #4cc38a; --warn: #f0a83f; --crit: #f0705e; --ok-soft: rgba(76,195,138,.14); --warn-soft: rgba(240,168,63,.14); --crit-soft: rgba(240,112,94,.15);
+  --shadow: 0 8px 24px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
+p { margin: 0; }
+a { color: var(--accent); }
+img { max-width: 100%; display: block; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* Nav */
+.topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; gap: 20px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); flex: none; }
+.brand svg { width: 28px; height: 28px; }
+.brand b { font-family: var(--font-display); font-weight: 800; font-size: 17px; }
+.brand span { color: var(--muted); font-size: 13px; }
+.nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; margin-left: auto; align-items: center; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { flex: none; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 14.5px; padding: 8px 12px; border-radius: 8px; white-space: nowrap; }
+.nav a:hover { color: var(--fg); background: var(--surface-2); }
+.nav a[aria-current="page"] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.nav .nav-cta { margin-left: 8px; background: var(--accent); color: var(--accent-ink); font-weight: 600; border-radius: 8px; }
+.nav .nav-cta:hover { background: var(--accent); color: var(--accent-ink); filter: brightness(1.08); }
+
+/* Generic */
+main { padding-block: 0 0; }
+.page { display: grid; gap: 0; }
+.section { padding-block: 56px; }
+.section + .section { padding-top: 0; }
+.stack { display: grid; gap: 28px; }
+.eyebrow { font-size: 12.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.lede { color: var(--muted); font-size: 18px; max-width: 62ch; }
+.page-head { display: grid; gap: 12px; padding-block: 48px 8px; }
+.page-head h1 { font-size: clamp(30px, 4vw, 44px); font-weight: 800; }
+.sec-title { display: grid; gap: 8px; max-width: 760px; }
+.sec-title h2 { font-size: clamp(24px, 2.8vw, 30px); }
+.sec-title p { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px var(--font-body); padding: 12px 20px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.pill.info { color: var(--accent); background: var(--accent-soft); }
+.pill.warn { color: var(--warn); background: var(--warn-soft); }
+.pill.ok { color: var(--ok); background: var(--ok-soft); }
+.notice { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px; background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); font-size: 14.5px; }
+.notice svg { width: 20px; height: 20px; color: var(--warn); margin-top: 2px; }
+.notice.info { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.notice.info svg { color: var(--accent); }
+
+/* Hero */
+.hero { padding-block: 64px 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(34px, 4.8vw, 54px); font-weight: 800; letter-spacing: -0.03em; }
+.hero-copy { display: grid; gap: 20px; }
+.hero-copy .lede { font-size: 19px; }
+.hero-proof { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.hero-proof span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-proof svg { width: 16px; height: 16px; color: var(--accent); }
+
+/* Screenshot frame */
+.shot { margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0c111a; box-shadow: var(--shadow); }
+.shot .bar { display: flex; align-items: center; gap: 6px; padding: 9px 12px; background: #1a2230; }
+.shot .bar i { width: 9px; height: 9px; border-radius: 50%; background: #3a4558; }
+.shot .bar span { margin-left: 8px; font-size: 12px; color: #9aa8bb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shot img { width: 100%; height: auto; }
+.caption { font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+/* Facts */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fact { padding: 20px 22px; display: grid; gap: 6px; align-content: start; }
+.fact b { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+.fact p { font-size: 14.5px; color: var(--muted); }
+.fact a { font-size: 12.5px; }
+
+/* Compare */
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.compare .col { padding: 24px; display: grid; gap: 14px; align-content: start; }
+.compare .col.us { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.compare h3 { font-size: 18px; }
+.compare dl { margin: 0; display: grid; gap: 12px; }
+.compare dt { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.compare dd { margin: 2px 0 0; font-size: 15px; }
+
+/* Personas */
+.personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.persona { padding: 24px; display: grid; gap: 12px; align-content: start; }
+.persona .role { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.persona h3 { font-size: 19px; }
+.persona .q { font-size: 15px; font-style: italic; color: var(--fg); border-left: 3px solid var(--accent); padding-left: 12px; }
+.persona ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; display: grid; gap: 4px; }
+
+/* Workflow */
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.flow-step { padding: 0; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.flow-step .thumb { aspect-ratio: 16 / 8; overflow: hidden; background: #0c111a; border-bottom: 1px solid var(--line); }
+.flow-step .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+.flow-step .body { padding: 18px 20px 22px; display: grid; gap: 8px; align-content: start; }
+.flow-step .k { font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--accent); }
+.flow-step h3 { font-size: 18px; }
+.flow-step p { font-size: 14.5px; color: var(--muted); }
+
+/* CTA band */
+.band { background: var(--band); color: var(--band-fg); }
+.band .wrap { padding-block: 48px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+.band h2 { font-size: clamp(22px, 2.6vw, 28px); color: var(--band-fg); }
+.band p { color: var(--band-muted); margin-top: 6px; max-width: 60ch; }
+.band .btn:not(.btn-primary) { background: transparent; color: var(--band-fg); border-color: rgba(255,255,255,.25); }
+
+/* Walkthrough */
+.walk { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
+.steps { display: grid; gap: 8px; }
+.step-btn { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid transparent; cursor: pointer; }
+.step-btn:hover { background: var(--surface); border-color: var(--line); }
+.step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.step-btn[aria-selected="true"] { background: var(--surface); border-color: var(--accent); box-shadow: var(--shadow); }
+.step-btn .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 14px; background: var(--surface-2); color: var(--muted); }
+.step-btn[aria-selected="true"] .n { background: var(--accent); color: var(--accent-ink); }
+.step-btn b { display: block; font-size: 15.5px; font-weight: 600; }
+.step-btn span.t { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.walk-figure { display: grid; gap: 0; min-width: 0; }
+.walk-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+.walk-nav .btn { padding: 8px 14px; font-size: 14px; }
+
+/* Features list */
+.features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.feature { padding: 22px; display: grid; gap: 8px; align-content: start; }
+.feature h3 { font-size: 17px; }
+.feature p { font-size: 14.5px; color: var(--muted); }
+.ico { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.ico svg { width: 20px; height: 20px; }
+.subscriber { padding: 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; border-color: var(--accent); }
+.subscriber h3 { font-size: 20px; }
+.subscriber p { color: var(--muted); margin-top: 6px; }
+.does { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.does .card { padding: 22px; display: grid; gap: 10px; align-content: start; }
+.does h3 { font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.does ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; color: var(--muted); }
+
+/* Results */
+.report { overflow: hidden; }
+.report-top { padding: 24px 28px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; background: var(--surface-2); }
+.report-top h2 { font-size: 22px; }
+.report-top .meta { font-size: 13.5px; color: var(--muted); display: grid; gap: 2px; }
+.report-body { padding: 28px; display: grid; gap: 28px; }
+.headline { font-size: 18px; border-left: 4px solid var(--accent); padding-left: 16px; max-width: 80ch; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 4px; align-content: start; }
+.kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.kpi-value { font-family: var(--font-display); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kpi-sub { font-size: 13px; color: var(--muted); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.two h3 { font-size: 16px; margin-bottom: 12px; }
+.findings { margin: 0; padding-left: 20px; display: grid; gap: 10px; font-size: 15px; }
+.findings li::marker { color: var(--accent); font-weight: 700; }
+.bars { display: grid; gap: 12px; }
+.bars .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.bars .legend i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.bar-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13.5px; }
+.bar-row .tracks { display: grid; gap: 3px; }
+.bar-row .tr { display: flex; align-items: center; gap: 8px; }
+.bar-row .fill { height: 9px; border-radius: 0 3px 3px 0; min-width: 2px; }
+.bar-row .v { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+tbody tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.math { display: grid; gap: 8px; font-size: 15px; }
+.math .line { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.math .line:last-child { border-bottom: 0; font-weight: 700; }
+.deliver { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.deliver .card { padding: 20px; display: grid; gap: 8px; align-content: start; }
+.deliver h3 { font-size: 16px; }
+.deliver p { font-size: 14px; color: var(--muted); }
+.fineprint { font-size: 13px; color: var(--muted); }
+
+/* Contact */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.plan { padding: 24px; display: grid; gap: 14px; align-content: start; }
+.plan.featured { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.plan h3 { font-size: 18px; }
+.plan .price { font-family: var(--font-display); font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
+.plan .price small { font-family: var(--font-body); font-size: 14px; font-weight: 500; color: var(--muted); }
+.plan ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14.5px; display: grid; gap: 4px; }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px; align-items: start; }
+form.card { padding: 26px; display: grid; gap: 16px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+input, select, textarea { width: 100%; font: 15px var(--font-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+textarea { min-height: 96px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+.err { color: var(--crit); font-size: 13px; }
+.done { padding: 22px; display: grid; gap: 8px; border-color: var(--ok); }
+.done h3 { color: var(--ok); }
+
+footer { border-top: 1px solid var(--line); background: var(--surface); }
+footer .wrap { padding-block: 22px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+footer nav { display: flex; gap: 14px; flex-wrap: wrap; }
+footer a { color: var(--muted); }
+
+@media (max-width: 980px) {
+  .hero, .walk, .contact { grid-template-columns: minmax(0, 1fr); }
+  .kpis, .deliver { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .features, .personas, .flow, .plans, .facts { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .compare, .two, .does, .row2 { grid-template-columns: minmax(0, 1fr); }
+  .subscriber { grid-template-columns: minmax(0, 1fr); }
+  .brand span { display: none; }
+  .topbar .wrap { gap: 10px; }
+  .nav a { padding: 8px 9px; font-size: 14px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .section { padding-block: 40px; }
+  .report-body, .report-top { padding: 20px; }
+}
+@media (max-width: 460px) {
+  .kpis, .deliver { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#overview" aria-label="SixPoint Analytics home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke="var(--accent)" stroke-width="2.4"/><circle cx="16" cy="16" r="4.2" fill="var(--accent)"/></svg>
+      <b>SixPoint</b><span>Analytics</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#overview" data-page="overview">Overview</a>
+      <a href="#simulation" data-page="simulation">Simulation Dashboard</a>
+      <a href="#aria" data-page="aria">AI Feature (ARIA)</a>
+      <a href="#results" data-page="results">Customer Results</a>
+      <a href="#contact" data-page="contact" class="nav-cta">Request a Demo</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ================= OVERVIEW ================= -->
+<div class="page" id="page-overview">
+  <section class="wrap hero">
+    <div class="hero-copy">
+      <div class="eyebrow">Crisis planning for hospitals</div>
+      <h1>Know what a disaster would cost your hospital before it happens.</h1>
+      <p class="lede">SixPoint Analytics lets hospital leaders explore “what if?” scenarios, such as a ransomware outage, a grid failure or a sudden patient surge, and see which departments fail, how long recovery takes and what it would cost. Then you can fund the fixes that matter most.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="#contact" data-intent="demo">Request a Demo</a>
+        <a class="btn" href="#contact" data-intent="subscribe">See plans and subscribe</a>
+      </div>
+      <div class="hero-proof">
+        <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>Supports the CMS annual risk assessment</span>
+        <span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10l4 4 8-8"/></svg>Results in dollars and days</span>
+      </div>
+    </div>
+    <figure class="shot">
+      <div class="bar"><i></i><i></i><i></i><span>Simulation dashboard · power outage scenario</span></div>
+      <img src="img/sim-1-overview.jpg" width="1536" height="695" alt="Simulation dashboard showing an overall risk score of 88, 10 departments affected, an estimated $851K loss and a 26-day recovery for a power outage scenario">
+    </figure>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title">
+      <div class="eyebrow">Why planning ahead matters</div>
+      <h2>Disruptions are expensive, and hospitals are expected to prepare for them.</h2>
+    </div>
+    <div class="facts">
+      <div class="card fact"><b class="num">$1.9M</b><p>Average cost per day of ransomware downtime for a US healthcare organization.</p><a href="https://www.healthcareitnews.com/news/ransomware-downtime-costs-us-healthcare-organizations-19m-daily" target="_blank" rel="noopener">Comparitech via Healthcare IT News</a></div>
+      <div class="card fact"><b class="num">17 days</b><p>Average downtime after a ransomware attack on a healthcare provider.</p><a href="https://www.healthcareitnews.com/news/ransomware-downtime-costs-us-healthcare-organizations-19m-daily" target="_blank" rel="noopener">Comparitech via Healthcare IT News</a></div>
+      <div class="card fact"><b>Every year</b><p>CMS requires an all-hazards risk assessment, an emergency plan, and regular training and exercises.</p><a href="https://www.mcguirewoods.com/client-resources/alerts/2017/1/getting-emergency-ready-participation-medicare-providers-2017" target="_blank" rel="noopener">CMS rule summary, McGuireWoods</a></div>
+    </div>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title">
+      <div class="eyebrow">Proactive, not only reactive</div>
+      <h2>Most tools help once an emergency has started. SixPoint helps months before.</h2>
+      <p>Incident management systems are essential during a crisis. SixPoint fills the gap before it: it shows where your hospital is weakest, so you can plan, budget and practice ahead of time.</p>
+    </div>
+    <div class="compare">
+      <div class="card col">
+        <h3>Incident management and alerting tools</h3>
+        <dl>
+          <div><dt>When it is used</dt><dd>During and after an emergency</dd></div>
+          <div><dt>Question it answers</dt><dd>What is happening right now, and who is responding?</dd></div>
+          <div><dt>Main output</dt><dd>Status boards, bed counts, alerts, incident command forms</dd></div>
+        </dl>
+      </div>
+      <div class="card col us">
+        <h3>SixPoint Analytics</h3>
+        <dl>
+          <div><dt>When it is used</dt><dd>During planning and budgeting, before anything goes wrong</dd></div>
+          <div><dt>Question it answers</dt><dd>What would fail, for how long, and what would it cost?</dd></div>
+          <div><dt>Main output</dt><dd>Ranked vulnerabilities, estimated losses and prioritized mitigation actions</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title">
+      <div class="eyebrow">Who it helps</div>
+      <h2>Built for the three people who decide how a hospital prepares</h2>
+    </div>
+    <div class="personas">
+      <div class="card persona">
+        <div class="role">Plans and runs exercises</div>
+        <h3>Emergency coordinators</h3>
+        <p class="q">“Which scenarios should this year’s drills focus on?”</p>
+        <ul><li>Build the annual hazard assessment from simulation results</li><li>Design exercises around the scenarios that would hurt most</li><li>Keep documentation ready for surveyors</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="role">Protects systems and data</div>
+        <h3>CISOs and IT leaders</h3>
+        <p class="q">“How long could clinical care run if the EHR went down?”</p>
+        <ul><li>See how an IT outage spreads to clinical departments</li><li>Compare controls such as offline backups and downtime drills</li><li>Support cyber insurance and board conversations</li></ul>
+      </div>
+      <div class="card persona">
+        <div class="role">Controls the budget</div>
+        <h3>CFOs and finance leaders</h3>
+        <p class="q">“Which preparedness investment gives us the most protection per dollar?”</p>
+        <ul><li>Read estimated losses in dollars, by scenario</li><li>Weigh what each fix costs against the loss it may avoid</li><li>Report risk to the board in financial terms</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title">
+      <div class="eyebrow">How it works</div>
+      <h2>Three steps from “what if?” to a plan</h2>
+    </div>
+    <div class="flow">
+      <a class="card flow-step" href="#simulation" style="text-decoration: none; color: inherit">
+        <div class="thumb"><img src="img/sim-1-overview.jpg" alt="" loading="lazy"></div>
+        <div class="body"><span class="k">Step 1</span><h3>Choose a scenario</h3><p>Describe the hospital and pick a disruption: power loss, flooding, an EHR outage, a staffing crisis, or an unusual scenario suggested by ARIA.</p></div>
+      </a>
+      <a class="card flow-step" href="#simulation" style="text-decoration: none; color: inherit">
+        <div class="thumb"><img src="img/sim-2-cascade.jpg" alt="" loading="lazy"></div>
+        <div class="body"><span class="k">Step 2</span><h3>Review possible impacts</h3><p>See which departments are affected, in what order, how long recovery could take and the estimated financial loss.</p></div>
+      </a>
+      <a class="card flow-step" href="#results" style="text-decoration: none; color: inherit">
+        <div class="thumb"><img src="img/sim-4-costbenefit.jpg" alt="" loading="lazy"></div>
+        <div class="body"><span class="k">Step 3</span><h3>Consider mitigation actions</h3><p>Compare options side by side and get a prioritized list of actions you can take to leadership and the board.</p></div>
+      </a>
+    </div>
+  </section>
+
+  <div class="band"><div class="wrap">
+    <div><h2>See SixPoint with your own hospital profile</h2><p>We’ll walk your team through a scenario that matters to your facility.</p></div>
+    <div class="btn-row"><a class="btn btn-primary" href="#contact" data-intent="demo">Request a Demo</a><a class="btn" href="#contact" data-intent="subscribe">Subscribe</a></div>
+  </div></div>
+</div>
+
+<!-- ================= SIMULATION ================= -->
+<div class="page" id="page-simulation" hidden>
+  <section class="wrap page-head">
+    <div class="eyebrow">Simulation Dashboard</div>
+    <h1>Test a disruption before it reaches your hospital</h1>
+    <p class="lede">The simulation dashboard models how a known, foreseeable event, such as a grid failure or an EHR outage, would spread through your departments and what it would cost. Here is a short tour.</p>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="walk" data-walk="sim">
+      <div class="steps" role="tablist" aria-label="Simulation dashboard tour"></div>
+      <div class="walk-figure">
+        <figure class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="walk-label"></span></div>
+          <img class="walk-img" alt="">
+        </figure>
+        <div class="walk-nav"><span class="caption walk-cap"></span><div class="btn-row"><button type="button" class="btn walk-prev">Previous</button><button type="button" class="btn walk-next">Next</button></div></div>
+      </div>
+    </div>
+    <p class="fineprint">Screenshots from the SIBYL simulation prototype, run for a sample 300-bed community hospital. All figures shown are simulated and illustrative.</p>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title"><div class="eyebrow">What subscribers can do</div><h2>Everything in the tour, run on your own hospital</h2></div>
+    <div class="features">
+      <div class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></div><h3>Your facility profile</h3><p>Beds, building age, region, local population and how dependent each department is on power and IT.</p></div>
+      <div class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Scenario library</h3><p>Power outages, flooding, EHR downtime, staffing shortages and combined events, each adjustable by severity.</p></div>
+      <div class="card feature"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V5M10 19V9M16 19v-6M22 19H2"/></svg></div><h3>Cost and recovery estimates</h3><p>Estimated losses by category, recovery time and the cost and payoff of each mitigation option.</p></div>
+    </div>
+    <div class="card subscriber">
+      <div><span class="pill info">Subscriber feature</span><h3 style="margin-top: 10px">The full simulation experience is available to subscribers</h3><p>This page shows screenshots only. Subscribers run unlimited scenarios on their own facility profile, save results and export reports for leadership.</p></div>
+      <div class="btn-row"><a class="btn btn-primary" href="#contact" data-intent="demo">Request a Demo</a><a class="btn" href="#contact" data-intent="subscribe">Subscribe</a></div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= ARIA ================= -->
+<div class="page" id="page-aria" hidden>
+  <section class="wrap page-head">
+    <div class="eyebrow">AI Feature</div>
+    <h1>ARIA: find the scenarios your plan hasn’t considered</h1>
+    <p class="lede">ARIA, the Anticipatory Risk Intelligence Agent, helps planning teams explore unusual risk scenarios that do not appear in existing playbooks. It considers your region, facility and the population you serve, then suggests and ranks scenarios worth preparing for.</p>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="notice info" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p><strong>ARIA is a planning tool, not a monitoring system.</strong> It does not watch live events, send emergency alerts or replace your incident command system. Its scenarios are imagined planning prompts, not forecasts, and your team decides which ones to act on.</p></div>
+    <div class="walk" data-walk="aria">
+      <div class="steps" role="tablist" aria-label="ARIA tour"></div>
+      <div class="walk-figure">
+        <figure class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="walk-label"></span></div>
+          <img class="walk-img" alt="">
+        </figure>
+        <div class="walk-nav"><span class="caption walk-cap"></span><div class="btn-row"><button type="button" class="btn walk-prev">Previous</button><button type="button" class="btn walk-next">Next</button></div></div>
+      </div>
+    </div>
+    <p class="fineprint">Screenshots from the ARIA prototype (working name AGNOSIA), run for a sample 350-bed community hospital in New Orleans. Scenarios, scores and dollar figures are illustrative.</p>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title"><div class="eyebrow">How ARIA fits</div><h2>ARIA suggests the questions. The simulator helps answer them.</h2></div>
+    <div class="does">
+      <div class="card">
+        <h3><span class="pill ok">ARIA does</span></h3>
+        <ul>
+          <li>Suggest unusual scenarios from climate, technology, supply-chain and social signals</li>
+          <li>Adjust scenarios for your region and the population you serve</li>
+          <li>Rank scenarios by estimated likelihood and impact for planning</li>
+          <li>Recommend resilience investments that help across many scenarios</li>
+          <li>Refresh your scenario list on a regular planning cycle, such as each quarter</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="pill warn">ARIA does not</span></h3>
+        <ul>
+          <li>Monitor live emergencies or real-time data feeds</li>
+          <li>Send alerts, warnings or instructions during an incident</li>
+          <li>Predict that a specific event will happen</li>
+          <li>Replace clinical judgment, emergency managers or incident command</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="band"><div class="wrap">
+    <div><h2>See which scenarios ARIA suggests for your region</h2><p>ARIA is included with SixPoint subscriptions. A demo takes about 30 minutes.</p></div>
+    <div class="btn-row"><a class="btn btn-primary" href="#contact" data-intent="demo">Request a Demo</a><a class="btn" href="#contact" data-intent="subscribe">Subscribe</a></div>
+  </div></div>
+</div>
+
+<!-- ================= RESULTS ================= -->
+<div class="page" id="page-results" hidden>
+  <section class="wrap page-head">
+    <div class="eyebrow">Customer Results</div>
+    <h1>What a hospital receives: a sample executive summary</h1>
+    <p class="lede">After a planning cycle, leadership gets a short report that summarizes the scenarios tested, their possible impact and the actions ranked by value.</p>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="notice" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg><p><strong>Illustrative sample only.</strong> Pinecrest Regional Medical Center is a fictional hospital. These are not actual customer results and not a guarantee of savings. Figures come from a planning model with stated assumptions.</p></div>
+
+    <article class="card report" aria-label="Sample executive summary">
+      <div class="report-top">
+        <div><span class="pill warn">Sample report · illustrative</span><h2 style="margin-top: 10px">Executive summary: Pinecrest Regional Medical Center</h2></div>
+        <div class="meta"><span>220-bed community hospital · Western US</span><span>Prepared for: CFO, COO, CISO, Emergency Management</span><span>6 scenarios simulated · 4 actions evaluated</span></div>
+      </div>
+      <div class="report-body">
+        <p class="headline">Ransomware is Pinecrest’s largest exposure, at an estimated <b class="num">$337K</b> expected loss a year. Four recommended actions could reduce total expected losses from <b class="num">$522K</b> to <b class="num">$288K</b> a year.</p>
+
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-label">Expected annual loss today</div><div class="kpi-value" style="color: var(--crit)">$522K</div><div class="kpi-sub">All six scenarios, current controls</div></div>
+          <div class="kpi"><div class="kpi-label">Potential loss avoided</div><div class="kpi-value" style="color: var(--ok)">$234K</div><div class="kpi-sub">Per year, with four actions</div></div>
+          <div class="kpi"><div class="kpi-label">Downtime avoided</div><div class="kpi-value">10 days</div><div class="kpi-sub">Per major ransomware event (20 → 9.5)</div></div>
+          <div class="kpi"><div class="kpi-label">Return on subscription</div><div class="kpi-value">9.4×</div><div class="kpi-sub">Loss avoided ÷ $25,000 per year</div></div>
+        </div>
+
+        <div class="two">
+          <div>
+            <h3>Key findings</h3>
+            <ol class="findings">
+              <li><b>Ransomware</b> drives about 65% of expected annual loss. A major outage could cost about $8.4M over roughly 20 days because the hospital is fully digital.</li>
+              <li><b>Wildfire</b> ranks second. The Western location makes it more likely than average, at about $72K expected loss a year.</li>
+              <li><b>Power loss</b> is already well covered. Tested generators cut an outage from about 3.6 to 1.5 days.</li>
+              <li><b>Offline backups with tested downtime procedures</b> is the single most valuable action.</li>
+            </ol>
+          </div>
+          <div class="bars" aria-label="Expected annual loss by scenario, today and with recommended actions">
+            <h3 style="margin-bottom: 0">Expected annual loss by scenario</h3>
+            <div class="legend"><span><i style="background: var(--crit)"></i>Today</span><span><i style="background: var(--accent)"></i>With recommended actions</span></div>
+            <div id="bars"></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size: 16px; margin-bottom: 12px">Top mitigation actions</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Priority</th><th>Action</th><th>Scenarios it helps</th><th class="n">Loss avoided / yr</th><th class="n">Days saved / event</th><th>Effort</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td><b>Offline backups and tested downtime procedures</b></td><td>Ransomware</td><td class="n">$118K</td><td class="n">6.8</td><td><span class="pill info">Medium</span></td></tr>
+                <tr><td class="num">2</td><td><b>Network segmentation of clinical systems</b></td><td>Ransomware</td><td class="n">$84K</td><td class="n">4.9</td><td><span class="pill warn">High</span></td></tr>
+                <tr><td class="num">3</td><td><b>Mutual-aid and patient-transfer agreements</b></td><td>Flood, wildfire, patient surge</td><td class="n">$44K</td><td class="n">2.1</td><td><span class="pill ok">Low</span></td></tr>
+                <tr><td class="num">4</td><td><b>Flood barriers and alternate water supply</b></td><td>Flood, water outage</td><td class="n">$20K</td><td class="n">2.3</td><td><span class="pill info">Medium</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fineprint" style="margin-top: 8px">Each row shows the action on its own. Actions overlap, so together they avoid $234K a year, less than the sum of the rows.</p>
+        </div>
+
+        <div class="two">
+          <div>
+            <h3>Downtime and ROI summary</h3>
+            <div class="math">
+              <div class="line"><span>Expected annual loss, current controls</span><span class="num">$522K</span></div>
+              <div class="line"><span>Expected annual loss, with four actions</span><span class="num">$288K</span></div>
+              <div class="line"><span>Potential loss avoided per year</span><span class="num">$234K</span></div>
+              <div class="line"><span>SixPoint annual subscription</span><span class="num">$25K</span></div>
+              <div class="line"><span>Return on subscription</span><span class="num">9.4×</span></div>
+            </div>
+            <p class="fineprint" style="margin-top: 10px">The return excludes the cost of carrying out the actions themselves, which the hospital would budget separately.</p>
+          </div>
+          <div>
+            <h3>How these figures are estimated</h3>
+            <p class="fineprint">Loss per event = occupied beds × $3,013 cost per inpatient day (<a href="https://www.beckershospitalreview.com/finance/hospital-expenses-per-inpatient-day-across-50-states-2023/" target="_blank" rel="noopener">KFF via Becker’s</a>) × recovery days × share of operations affected. Ransomware starts from the 17-day average outage (<a href="https://www.healthcareitnews.com/news/ransomware-downtime-costs-us-healthcare-organizations-19m-daily" target="_blank" rel="noopener">Comparitech</a>). Expected annual loss multiplies that by a planning likelihood, such as 4% a year for a major ransomware outage. Likelihoods and the effect of each action are planning assumptions that would be replaced with each hospital’s own data.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="sec-title"><div class="eyebrow">Included in every planning cycle</div><h2>What your hospital receives</h2></div>
+    <div class="deliver">
+      <div class="card"><h3>Scenario summary</h3><p>The scenarios tested, why they were chosen and how severe each could be for your facility.</p></div>
+      <div class="card"><h3>Potential impacts</h3><p>Departments affected, the order they fail in, estimated recovery time and estimated financial loss.</p></div>
+      <div class="card"><h3>Prioritized actions</h3><p>Mitigation options ranked by the loss they may avoid, with effort level and the scenarios each one helps.</p></div>
+      <div class="card"><h3>Leadership-ready report</h3><p>An executive summary for the CFO, COO and board, plus detail your emergency team can use for exercises.</p></div>
+    </div>
+  </section>
+
+  <div class="band"><div class="wrap">
+    <div><h2>Get a summary like this for your hospital</h2><p>Your report is built from your own facility profile and the scenarios that matter in your region.</p></div>
+    <div class="btn-row"><a class="btn btn-primary" href="#contact" data-intent="demo">Request a Demo</a><a class="btn" href="#contact" data-intent="subscribe">Subscribe</a></div>
+  </div></div>
+</div>
+
+<!-- ================= CONTACT ================= -->
+<div class="page" id="page-contact" hidden>
+  <section class="wrap page-head">
+    <div class="eyebrow">Get started</div>
+    <h1>Request a demo or subscribe</h1>
+    <p class="lede">Choose a plan or ask for a walkthrough. Our team will follow up to set up your hospital profile.</p>
+  </section>
+
+  <section class="wrap section stack">
+    <div class="plans">
+      <div class="card plan">
+        <h3>Pilot</h3>
+        <div class="price num">$10,000 <small>one time</small></div>
+        <ul><li>One hospital site</li><li>A preliminary crisis analysis on priority scenarios</li><li>Executive summary report</li></ul>
+        <button type="button" class="btn" data-plan="Pilot">Choose Pilot</button>
+      </div>
+      <div class="card plan featured">
+        <span class="pill info" style="justify-self: start">Most popular</span>
+        <h3>Annual subscription</h3>
+        <div class="price num">$25,000 <small>per hospital / year</small></div>
+        <ul><li>Full simulation dashboard</li><li>ARIA scenario discovery</li><li>Quarterly re-runs and leadership reports</li></ul>
+        <button type="button" class="btn btn-primary" data-plan="Annual subscription">Subscribe</button>
+      </div>
+      <div class="card plan">
+        <h3>Health system</h3>
+        <div class="price">Custom</div>
+        <ul><li>Multiple sites and shared dependencies</li><li>System-wide risk comparison</li><li>Dedicated onboarding</li></ul>
+        <button type="button" class="btn" data-plan="Health system">Contact sales</button>
+      </div>
+    </div>
+    <p class="fineprint">Prices are planning figures for a class project. This site does not process payments.</p>
+
+    <div class="contact">
+      <div class="stack" style="gap: 16px">
+        <div class="sec-title"><h2>Tell us about your hospital</h2><p>We usually set up a 30-minute demo with the emergency coordinator and one finance or IT leader.</p></div>
+        <div class="notice info" role="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8h.01M11 12h1v5h1"/></svg><p>SixPoint Analytics is a student project. Submitting this form does not send your details anywhere.</p></div>
+      </div>
+      <div>
+        <form class="card" id="lead-form" novalidate>
+          <div class="field"><label for="f-intent">I’m interested in</label>
+            <select id="f-intent">
+              <option value="Request a demo">Request a demo</option>
+              <option value="Pilot">Subscribe: Pilot</option>
+              <option value="Annual subscription">Subscribe: Annual subscription</option>
+              <option value="Health system">Subscribe: Health system</option>
+            </select></div>
+          <div class="row2">
+            <div class="field"><label for="f-name">Full name</label><input id="f-name" autocomplete="name" required></div>
+            <div class="field"><label for="f-title">Job title</label><input id="f-title" autocomplete="organization-title" placeholder="e.g. Emergency Preparedness Coordinator"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="f-org">Hospital or health system</label><input id="f-org" autocomplete="organization" required></div>
+            <div class="field"><label for="f-email">Work email</label><input id="f-email" type="email" autocomplete="email" required></div>
+          </div>
+          <div class="field"><label for="f-beds">Number of staffed beds</label>
+            <select id="f-beds"><option>Under 100</option><option selected>100 to 299</option><option>300 to 499</option><option>500 or more</option><option>Multiple hospitals</option></select></div>
+          <div class="field"><label for="f-msg">Which scenarios concern you most? (optional)</label><textarea id="f-msg" placeholder="e.g. Ransomware, power loss, flooding"></textarea></div>
+          <p class="err" id="f-err" hidden></p>
+          <button type="submit" class="btn btn-primary">Submit request</button>
+        </form>
+        <div class="card done" id="lead-done" hidden>
+          <h3>Thanks, your request is noted</h3>
+          <p id="done-text"></p>
+          <p class="fineprint">Because this is a class project prototype, nothing was sent and no payment was taken.</p>
+          <button type="button" class="btn" id="lead-again" style="justify-self: start">Start a new request</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <span>SixPoint Analytics · class project concept · dashboard images and sample results are illustrative</span>
+  <nav aria-label="Footer"><a href="#overview">Overview</a><a href="#simulation">Simulation Dashboard</a><a href="#aria">ARIA</a><a href="#results">Customer Results</a><a href="#contact">Request a Demo</a></nav>
+</div></footer>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+// ---------- Walkthroughs ----------
+const WALKS = {
+  sim: [
+    { title: "Set up the hospital and scenario", text: "Enter the facility profile and local context, pick a disaster type and severity, then run the simulation.", img: "img/sim-1-overview.jpg", w: 1536, h: 695, label: "Simulation dashboard · results overview", alt: "Dashboard with input panel on the left and results showing risk score 88, 10 departments affected, $851K estimated loss and 26-day recovery, plus department impact bars and a 72-hour risk timeline" },
+    { title: "See how failures spread", text: "A step-by-step cascade shows which departments fail first, how they depend on each other and what would intercept each failure.", img: "img/sim-2-cascade.jpg", w: 1225, h: 500, label: "Department dependency cascade", alt: "Ordered list of departments affected by a power outage, starting with Emergency, ICU and Surgery, each with a severity score and a preventive measure" },
+    { title: "Compare related scenarios", text: "Scenario cards compare likelihood, estimated loss and recovery time for the main event and secondary events such as staffing shortages.", img: "img/sim-3-scenarios.jpg", w: 1225, h: 680, label: "Known disaster scenarios", alt: "Remaining cascade steps for pharmacy, administration and supply chain, followed by scenario cards for power outage, staffing crisis and EHR downtime with probability, loss and recovery time" },
+    { title: "Weigh mitigation options", text: "A cost-benefit view breaks down where the money goes if nothing is done and compares the cost of each mitigation option.", img: "img/sim-4-costbenefit.jpg", w: 1225, h: 600, label: "Mitigation cost-benefit analysis", alt: "Cost-benefit panel listing losses by category and mitigation options such as generator upgrades, UPS on critical equipment and a load-shedding plan, with costs and returns" }
+  ],
+  aria: [
+    { title: "Describe the facility and choose signals", text: "Set the location, facility and population served, then choose which signal layers ARIA should consider: technology, climate, social or geopolitical.", img: "img/ai-1-signals.jpg", w: 1536, h: 639, label: "ARIA · setup and engine log", alt: "ARIA setup panel with regional demographics and signal toggles, and an engine log describing each step of scenario generation" },
+    { title: "Review ranked scenarios", text: "ARIA suggests scenarios that fall outside existing playbooks and ranks them by estimated likelihood and impact.", img: "img/ai-2-register.jpg", w: 1230, h: 579, label: "ARIA · scenario register", alt: "Four imagined scenarios for a New Orleans hospital, such as an AI flood model inversion and a satellite blackout affecting GPS-dependent equipment, each with likelihood, impact and severity" },
+    { title: "Trace the department impact", text: "Select a scenario to see where it would start and how it could spread through hospital departments.", img: "img/ai-3-impact.jpg", w: 1230, h: 529, label: "ARIA · department impact", alt: "Facility profile and department impact view showing power and utilities hit first, followed by EHR and IT" },
+    { title: "Plan resilience investments", text: "ARIA recommends investments in detection, hardening and adaptability that help across many possible events, not just one.", img: "img/ai-4-resilience.jpg", w: 1195, h: 589, label: "ARIA · resilience investment", alt: "Estimated exposure breakdown and a resilience investment portfolio with options such as anomaly detection and rapid pathogen identification" }
+  ]
+};
+$$("[data-walk]").forEach(root => {
+  const steps = WALKS[root.dataset.walk];
+  const list = $(".steps", root), img = $(".walk-img", root), label = $(".walk-label", root), cap = $(".walk-cap", root);
+  list.innerHTML = steps.map((s, i) => `<button type="button" class="step-btn" role="tab" id="${root.dataset.walk}-tab-${i}" aria-selected="${i === 0}"><span class="n">${i + 1}</span><span><b>${s.title}</b><span class="t">${s.text}</span></span></button>`).join("");
+  let cur = 0;
+  const go = i => {
+    cur = (i + steps.length) % steps.length;
+    const s = steps[cur];
+    img.src = s.img; img.width = s.w; img.height = s.h; img.alt = s.alt;
+    label.textContent = s.label;
+    cap.textContent = `Step ${cur + 1} of ${steps.length}`;
+    $$(".step-btn", list).forEach((b, k) => b.setAttribute("aria-selected", k === cur));
+  };
+  list.addEventListener("click", e => { const b = e.target.closest(".step-btn"); if (b) go($$(".step-btn", list).indexOf(b)); });
+  list.addEventListener("keydown", e => {
+    if (!["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"].includes(e.key)) return;
+    e.preventDefault(); go(cur + (e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1)); $$(".step-btn", list)[cur].focus();
+  });
+  $(".walk-prev", root).addEventListener("click", () => go(cur - 1));
+  $(".walk-next", root).addEventListener("click", () => go(cur + 1));
+  go(0);
+});
+
+// ---------- Before / after bars (illustrative sample) ----------
+const BARS = [["Ransomware", 337, 164], ["Wildfire", 72, 50], ["Flood", 45, 27], ["Patient surge", 33, 20], ["Power loss", 18, 18], ["Water outage", 17, 9]];
+const max = 340;
+$("#bars").innerHTML = BARS.map(([n, a, b]) => `<div class="bar-row"><span>${n}</span><div class="tracks">
+  <div class="tr"><div class="fill" style="width:${a / max * 82}%; background: var(--crit)"></div><span class="v">$${a}K</span></div>
+  <div class="tr"><div class="fill" style="width:${b / max * 82}%; background: var(--accent)"></div><span class="v">$${b}K</span></div></div></div>`).join("");
+
+// ---------- Contact form ----------
+const form = $("#lead-form"), done = $("#lead-done");
+let pendingIntent = null;
+function setIntent(v) { if (v) $("#f-intent").value = v; }
+$$("[data-plan]").forEach(b => b.addEventListener("click", () => { setIntent(b.dataset.plan); form.hidden = false; done.hidden = true; $("#f-name").focus(); form.scrollIntoView({ block: "start" }); }));
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-intent]");
+  if (a) pendingIntent = a.dataset.intent === "subscribe" ? "Annual subscription" : "Request a demo";
+});
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#f-name").value.trim(), org = $("#f-org").value.trim(), email = $("#f-email").value.trim();
+  const err = $("#f-err");
+  const missing = [!name && "your name", !org && "your hospital", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && "a valid work email"].filter(Boolean);
+  if (missing.length) { err.textContent = "Please add " + missing.join(", ") + "."; err.hidden = false; return; }
+  err.hidden = true;
+  const intent = $("#f-intent").value;
+  $("#done-text").textContent = intent === "Request a demo"
+    ? `We would contact ${name} at ${org} to schedule a 30-minute demo.`
+    : `We would contact ${name} at ${org} about the ${intent} plan and next steps for setup.`;
+  form.hidden = true; done.hidden = false;
+});
+$("#lead-again").addEventListener("click", () => { form.reset(); done.hidden = true; form.hidden = false; });
+
+// ---------- Routing ----------
+const PAGES = ["overview", "simulation", "aria", "results", "contact"];
+let current = null;
+function show() {
+  const p = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
+  PAGES.forEach(k => { $("#page-" + k).hidden = k !== p; });
+  $$(".nav a").forEach(a => { if (a.dataset.page === p && !a.classList.contains("nav-cta")) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (p === "contact" && pendingIntent) { setIntent(pendingIntent); form.hidden = false; done.hidden = true; }
+  pendingIntent = null;
+  if (current !== null && current !== p) window.scrollTo({ top: 0 });
+  current = p;
+  document.title = p === "overview" ? "SixPoint Analytics" : { simulation: "Simulation Dashboard", aria: "ARIA", results: "Customer Results", contact: "Request a Demo" }[p] + " · SixPoint Analytics";
+}
+window.addEventListener("hashchange", show);
+show();
+})();
+</script>
+
+</body>
+</html>
